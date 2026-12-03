@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rare Blue &amp; Red Spider Lilies — Aoi &amp; Akai Higanbana</title>
+  <style>
+    :root {
+      --glass-bg: rgba(8, 18, 38, 0.56);
+      --glass-border: rgba(110, 200, 255, 0.24);
+      --text-main: #e6f4ff;
+      --text-dim: rgba(196, 224, 255, 0.72);
+      --accent: #54d2ff;
+      --accent-glow: rgba(84, 210, 255, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #02050d;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+    }
+
+    #scene {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+    }
+
+    #scene:active {
+      cursor: grabbing;
+    }
+
+    /* Atmospheric subtle header badge */
+    .title-overlay {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      pointer-events: none;
+      z-index: 10;
+      transition: opacity 0.6s ease;
+    }
+
+    .title-overlay .jp-name {
+      font-size: 12px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0.85;
+      margin-bottom: 4px;
+      text-shadow: 0 0 14px var(--accent-glow);
+    }
+
+    .title-overlay h1 {
+      font-size: clamp(20px, 2.5vw, 30px);
+      font-weight: 300;
+      letter-spacing: 0.06em;
+      color: #f0f8ff;
+      text-shadow: 0 2px 18px rgba(45, 165, 255, 0.35);
+    }
+
+    .title-overlay .subtitle {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      font-style: italic;
+      opacity: 0.82;
+    }
+
+    /* Floating glassmorphic control dock */
+    .controls-dock {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 36px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(84, 210, 255, 0.07);
+      z-index: 20;
+      max-width: calc(100vw - 24px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .controls-dock.hidden-ui {
+      opacity: 0.14;
+    }
+
+    .controls-dock.hidden-ui:hover {
+      opacity: 1;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: 1px solid rgba(130, 210, 255, 0.22);
+      background: rgba(20, 48, 92, 0.38);
+      color: var(--text-main);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(54, 148, 235, 0.34);
+      border-color: rgba(130, 224, 255, 0.56);
+      box-shadow: 0 0 16px rgba(84, 210, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .ctrl-btn.active {
+      background: rgba(45, 165, 255, 0.32);
+      border-color: rgba(120, 225, 255, 0.75);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(84, 210, 255, 0.36);
+    }
+
+    .ctrl-sep {
+      width: 1px;
+      height: 20px;
+      background: rgba(140, 210, 255, 0.18);
+      margin: 0 2px;
+    }
+
+    .slider-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 6px;
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .slider-wrap input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 72px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(130, 205, 255, 0.25);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .slider-wrap input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #8ae4ff;
+      box-shadow: 0 0 10px rgba(84, 210, 255, 0.8);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .slider-wrap input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .hint-badge {
+      position: fixed;
+      top: 24px;
+      right: 26px;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      background: rgba(8, 18, 38, 0.42);
+      border: 1px solid rgba(120, 200, 255, 0.16);
+      padding: 7px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0.85;
+      transition: opacity 0.6s ease;
+    }
+
+    @media (max-width: 700px) {
+      .title-overlay {
+        top: 14px;
+        left: 16px;
+      }
+      .hint-badge {
+        display: none;
+      }
+      .controls-dock {
+        bottom: 12px;
+        flex-wrap: wrap;
+        border-radius: 20px;
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .ctrl-sep {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <div class="title-overlay" id="titleOverlay">
+    <div class="jp-name">青い彼岸花 &amp; 彼岸花 &bull; LYCORIS RADIATA</div>
+    <h1>Blue &amp; Red Spider Lilies</h1>
+    <div class="subtitle">Sentuh kelopaknya untuk angin lembut &bull; Seret untuk memutar 3D</div>
+  </div>
+
+  <div class="hint-badge" id="hintBadge">
+    Geser kursor = hembusan angin &bull; Klik = sebar serbuk cahaya &bull; Scroll = zoom
+  </div>
+
+  <div class="controls-dock" id="controlsDock">
+    <button class="ctrl-btn active" id="btnMode" title="Ganti suasana cahaya malam / sinar langka">
+      <span id="modeIcon">&#127769;</span>
+      <span id="modeLabel">Cahaya Bulan</span>
+    </button>
+
+    <button class="ctrl-btn" id="btnBloom" title="Putar ulang animasi mekar dari kuncup">
+      <span>&#10024;</span>
+      <span>Mekarkan Ulang</span>
+    </button>
+
+    <button class="ctrl-btn active" id="btnOrbit" title="Putar kamera perlahan otomatis">
+      <span>&#128260;</span>
+      <span>Putar 3D</span>
+    </button>
+
+    <div class="ctrl-sep"></div>
+
+    <div class="slider-wrap" title="Kekuatan hembusan angin">
+      <span>Angin</span>
+      <input type="range" id="windSlider" min="0" max="2" step="0.05" value="0.75" />
+    </div>
+
+    <div class="ctrl-sep"></div>
+
+    <button class="ctrl-btn" id="btnAudio" title="Suara angin malam & denting lembut">
+      <span id="audioIcon">&#128263;</span>
+      <span id="audioLabel">Suara</span>
+    </button>
+
+    <button class="ctrl-btn" id="btnHideUI" title="Sembunyikan/tampilkan teks overlay">
+      <span>&#128065;</span>
+    </button>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('scene');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      // State & Configuration
+      const state = {
+        width: window.innerWidth,
+        height: window.innerHeight,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        time: 0,
+        lastTs: performance.now(),
+        dayMode: false, // false = Bioluminescent Moonlit Night, true = Rare Daylight Sunbeams
+        dayMix: 0,      // smoothly interpolated [0..1]
+        autoOrbit: true,
+        windStrength: 0.75,
+        bloomAge: 0,    // increases smoothly from 0 -> 12+ seconds for staggered unfurl
+        bloomDuration: 5.0,
+        uiHidden: false,
+        camYaw: 0.16,
+        camPitch: 0.16,
+        camDist: 690,
+        targetYaw: 0.16,
+        targetPitch: 0.16,
+        targetDist: 690,
+        isDragging: false,
+        dragLastX: 0,
+        dragLastY: 0,
+        pointerX: 0.5,
+        pointerY: 0.5,
+        pointerWorldX: 0,
+        pointerWorldY: 120,
+        pointerVelX: 0,
+        pointerVelY: 0,
+        pointerActive: false,
+        lastPointerMove: 0
+      };
+
+      // Deterministic pseudo-random helper for repeatable lush structure
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const smoothstep = (e0, e1, x) => {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      };
+      const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x, 0, 1), 3);
+      const easeInOutSine = (x) => -(Math.cos(Math.PI * clamp(x, 0, 1)) - 1) / 2;
+
+      // 3D Vector Math
+      const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z });
+      const vAdd = (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z });
+      const vSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z });
+      const vScale = (a, s) => ({ x: a.x * s, y: a.y * s, z: a.z * s });
+      const vDot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+      const vCross = (a, b) => ({
+        x: a.y * b.z - a.z * b.y,
+        y: a.z * b.x - a.x * b.z,
+        z: a.x * b.y - a.y * b.x
+      });
+      const vLen = (a) => Math.hypot(a.x, a.y, a.z);
+      const vNorm = (a) => {
+        const l = vLen(a) || 1;
+        return { x: a.x / l, y: a.y / l, z: a.z / l };
+      };
+      const vMix = (a, b, t) => ({
+        x: a.x + (b.x - a.x) * t,
+        y: a.y + (b.y - a.y) * t,
+        z: a.z + (b.z - a.z) * t
+      });
+
+      // Camera & Projection
+      function updateCameraBasis() {
+        const cy = Math.cos(state.camYaw);
+        const sy = Math.sin(state.camYaw);
+        const cp = Math.cos(state.camPitch);
+        const sp = Math.sin(state.camPitch);
+        // Look target centered around the hero bloom
+        const target = v3(0, 38, 0);
+        const camPos = v3(
+          target.x + state.camDist * cp * sy,
+          target.y + state.camDist * sp,
+          target.z + state.camDist * cp * cy
+        );
+        const forward = vNorm(vSub(target, camPos));
+        const worldUp = v3(0, 1, 0);
+        const right = vNorm(vCross(forward, worldUp));
+        const up = vNorm(vCross(right, forward));
+        const fov = Math.min(state.width, state.height) * 0.96;
+        return { camPos, target, forward, right, up, fov };
+      }
+
+      function projectPoint(p, cam) {
+        const rel = vSub(p, cam.camPos);
+        const cx = vDot(rel, cam.right);
+        const cy = vDot(rel, cam.up);
+        const cz = vDot(rel, cam.forward);
+        if (cz < 40) return null;
+        const scale = cam.fov / cz;
+        return {
+          x: state.width * 0.5 + cx * scale,
+          y: state.height * 0.50 - cy * scale,
+          z: cz,
+          scale
+        };
+      }
+
+      // Multi-frequency organic wind field
+      function sampleWind(t, x, y, z, strength) {
+        const s = 0.25 + strength * 0.95;
+        const n1 = Math.sin(t * 0.72 + x * 0.008 + z * 0.006);
+        const n2 = Math.sin(t * 1.47 - z * 0.011 + y * 0.004) * 0.55;
+        const n3 = Math.cos(t * 2.63 + x * 0.017 + y * 0.009) * 0.28;
+        const gust = Math.pow(Math.max(0, Math.sin(t * 0.29 + 0.7)), 2) * 1.35;
+
+        const wx = (n1 * 0.7 + n2 * 0.6 + n3 * 0.35 + gust * 0.9) * s;
+        const wz = (Math.cos(t * 0.61 + x * 0.007) * 0.55 + Math.sin(t * 1.91 + z * 0.01) * 0.32 + gust * 0.35) * s;
+        const wy = (Math.sin(t * 1.15 + x * 0.01) * 0.14) * s;
+        return { x: wx, y: wy, z: wz };
+      }
+
+      // Build Spider Lily Plant Specimens (1 Hero + 2 Companion Stems)
+      function createPlant(opts) {
+        const rng = mulberry32(opts.seed);
+        const florets = [];
+        const numFlorets = opts.numFlorets;
+
+        for (let i = 0; i < numFlorets; i++) {
+          const isCrownCenter = opts.hasCenterFloret && i === numFlorets - 1;
+          const ringCount = opts.hasCenterFloret ? numFlorets - 1 : numFlorets;
+          const baseAzimuth = isCrownCenter
+            ? rng() * Math.PI * 2
+            : (i / ringCount) * Math.PI * 2 + (rng() - 0.5) * 0.22 + opts.azimuthOffset;
+
+          const baseElevation = isCrownCenter
+            ? 1.12 + rng() * 0.14
+            : 0.24 + (rng() - 0.5) * 0.18;
+
+          const petals = [];
+          const stamens = [];
+          const twist = (rng() - 0.5) * 0.35;
+
+          for (let p = 0; p < 6; p++) {
+            petals.push({
+              angle: (p / 6) * Math.PI * 2 + twist + (rng() - 0.5) * 0.07,
+              length: opts.petalLength * (0.93 + rng() * 0.15),
+              width: opts.petalWidth * (0.92 + rng() * 0.16),
+              curlExtra: 0.92 + rng() * 0.2,
+              phase: rng() * Math.PI * 2,
+              hueShift: (rng() - 0.5) * 14,
+              ruffleFreq: 6.5 + rng() * 2.2
+            });
+          }
+
+          for (let s = 0; s < 6; s++) {
+            stamens.push({
+              angle: (s / 6) * Math.PI * 2 + Math.PI / 6 + twist + (rng() - 0.5) * 0.14,
+              length: opts.stamenLength * (0.92 + rng() * 0.18),
+              upCurve: 0.85 + rng() * 0.35,
+              phase: rng() * Math.PI * 2,
+              antherTilt: (rng() - 0.5) * 0.8
+            });
+          }
+
+          // Pistil (style) — slightly longer & gracefully sweeping
+          const pistil = {
+            angle: (rng() - 0.5) * 0.9 + Math.PI * 0.5,
+            length: opts.stamenLength * (1.16 + rng() * 0.08),
+            upCurve: 1.05,
+            phase: rng() * Math.PI * 2
+          };
+
+          florets.push({
+            azimuth: baseAzimuth,
+            elevation: baseElevation,
+            pedicelLen: opts.pedicelLen * (0.88 + rng() * 0.24),
+            bloomDelay: i * 0.11 + opts.bloomDelay,
+            phase: rng() * Math.PI * 2,
+            swayX: 0,
+            swayY: 0,
+            swayZ: 0,
+            velX: 0,
+            velY: 0,
+            velZ: 0,
+            petals,
+            stamens,
+            pistil
+          });
+        }
+
+        // 2-3 papery spathe bracts at stem apex
+        const bracts = [];
+        for (let b = 0; b < 3; b++) {
+          bracts.push({
+            angle: (b / 3) * Math.PI * 2 + rng() * 0.6,
+            len: 28 + rng() * 14,
+            width: 8 + rng() * 3,
+            droop: 0.7 + rng() * 0.55
+          });
+        }
+
+        return {
+          species: opts.species || 'blue',
+          base: v3(opts.baseX, opts.baseY, opts.baseZ),
+          height: opts.height,
+          stemRadius: opts.stemRadius,
+          bloomDelay: opts.bloomDelay,
+          maxBloom: opts.maxBloom ?? 1.0,
+          scale: opts.scale,
+          leanX: opts.leanX || 0,
+          leanZ: opts.leanZ || 0,
+          phase: rng() * Math.PI * 2,
+          // Spring physics state for stem tip
+          swayX: 0,
+          swayZ: 0,
+          velX: 0,
+          velZ: 0,
+          prevTip: v3(opts.baseX + (opts.leanX || 0), opts.baseY + opts.height, opts.baseZ + (opts.leanZ || 0)),
+          tipVel: v3(0, 0, 0),
+          florets,
+          bracts
+        };
+      }
+
+      const plants = [
+        // Main Hero Rare Blue Spider Lily (Left-Center)
+        createPlant({
+          species: 'blue',
+          seed: 7771,
+          baseX: -54,
+          baseY: -225,
+          baseZ: 14,
+          height: 288,
+          stemRadius: 4.5,
+          numFlorets: 6,
+          hasCenterFloret: true,
+          azimuthOffset: 0.25,
+          pedicelLen: 24,
+          petalLength: 94,
+          petalWidth: 9.0,
+          stamenLength: 184,
+          bloomDelay: 0.0,
+          maxBloom: 1.0,
+          scale: 1.0,
+          leanX: -14,
+          leanZ: 8
+        }),
+        // Companion Blue Spider Lily (Far-Left Back)
+        createPlant({
+          species: 'blue',
+          seed: 4219,
+          baseX: -158,
+          baseY: -235,
+          baseZ: -80,
+          height: 224,
+          stemRadius: 3.5,
+          numFlorets: 5,
+          hasCenterFloret: false,
+          azimuthOffset: 0.85,
+          pedicelLen: 19,
+          petalLength: 74,
+          petalWidth: 7.6,
+          stamenLength: 144,
+          bloomDelay: 0.42,
+          maxBloom: 0.95,
+          scale: 0.86,
+          leanX: -24,
+          leanZ: -6
+        }),
+        // Main Hero Crimson Red Spider Lily (Right-Center)
+        createPlant({
+          species: 'red',
+          seed: 6153,
+          baseX: 62,
+          baseY: -226,
+          baseZ: -8,
+          height: 266,
+          stemRadius: 4.2,
+          numFlorets: 6,
+          hasCenterFloret: true,
+          azimuthOffset: 0.72,
+          pedicelLen: 23,
+          petalLength: 90,
+          petalWidth: 8.8,
+          stamenLength: 178,
+          bloomDelay: 0.18,
+          maxBloom: 1.0,
+          scale: 0.96,
+          leanX: 18,
+          leanZ: 10
+        }),
+        // Companion Red Spider Lily (Far-Right Back)
+        createPlant({
+          species: 'red',
+          seed: 9033,
+          baseX: 162,
+          baseY: -234,
+          baseZ: -88,
+          height: 206,
+          stemRadius: 3.3,
+          numFlorets: 5,
+          hasCenterFloret: false,
+          azimuthOffset: -0.35,
+          pedicelLen: 18,
+          petalLength: 70,
+          petalWidth: 7.4,
+          stamenLength: 136,
+          bloomDelay: 0.56,
+          maxBloom: 0.94,
+          scale: 0.83,
+          leanX: 26,
+          leanZ: -4
+        })
+      ];
+
+      // Ambient Forest Grass Blades & Moss Tuft Silhouettes
+      const grassBlades = (() => {
+        const rng = mulberry32(31415);
+        const list = [];
+        for (let i = 0; i < 68; i++) {
+          const angle = rng() * Math.PI * 2;
+          const dist = 18 + Math.pow(rng(), 0.7) * 260;
+          list.push({
+            x: Math.cos(angle) * dist,
+            y: -238 + (rng() - 0.5) * 14,
+            z: Math.sin(angle) * dist * 0.75 - 25,
+            height: 48 + rng() * 115,
+            arch: (rng() - 0.5) * 68,
+            archZ: (rng() - 0.5) * 45,
+            width: 2.2 + rng() * 3.8,
+            phase: rng() * Math.PI * 2,
+            tint: rng()
+          });
+        }
+        return list;
+      })();
+
+      // Living Luminous Spores, Pollen Motes & Fireflies
+      const particles = [];
+      function spawnInitialParticles() {
+        particles.length = 0;
+        const rng = mulberry32(9911);
+        // Floating azure & crimson-ember spores & fireflies
+        for (let i = 0; i < 120; i++) {
+          const isFirefly = i < 20;
+          const isRedSpore = i % 5 === 1 || i % 7 === 2;
+          const hue = isFirefly
+            ? (i % 2 === 0 ? 178 + rng() * 28 : (356 + rng() * 20) % 360)
+            : (isRedSpore ? (354 + rng() * 20) % 360 : 192 + rng() * 28);
+          particles.push({
+            kind: isFirefly ? 'firefly' : 'spore',
+            x: (rng() - 0.5) * 620,
+            y: -220 + rng() * 520,
+            z: (rng() - 0.5) * 460,
+            vx: (rng() - 0.5) * 6,
+            vy: 6 + rng() * 14,
+            vz: (rng() - 0.5) * 6,
+            size: isFirefly ? 3.2 + rng() * 4.0 : 1.2 + rng() * 2.5,
+            phase: rng() * Math.PI * 2,
+            speed: 0.7 + rng() * 1.4,
+            hue,
+            life: 1,
+            maxLife: 1,
+            persistent: true
+          });
+        }
+      }
+      spawnInitialParticles();
+
+      function emitPollenBurst(worldPos, count = 18, baseHue = 195) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const el = (Math.random() - 0.2) * Math.PI * 0.7;
+          const spd = 22 + Math.random() * 68;
+          particles.push({
+            kind: 'burst',
+            x: worldPos.x + (Math.random() - 0.5) * 35,
+            y: worldPos.y + (Math.random() - 0.5) * 35,
+            z: worldPos.z + (Math.random() - 0.5) * 35,
+            vx: Math.cos(a) * Math.cos(el) * spd,
+            vy: Math.sin(el) * spd + 18,
+            vz: Math.sin(a) * Math.cos(el) * spd,
+            size: 1.6 + Math.random() * 2.8,
+            phase: Math.random() * Math.PI * 2,
+            speed: 1.5 + Math.random() * 2,
+            hue: baseHue + (Math.random() - 0.5) * 26,
+            life: 1.0,
+            maxLife: 2.2 + Math.random() * 2.2,
+            persistent: false
+          });
+        }
+      }
+
+      // Soft ambient procedural soundscape (muted by default)
+      let audioCtx = null;
+      let audioGain = null;
+      let audioEnabled = false;
+      let chimeTimer = null;
+
+      function toggleAudio() {
+        const btn = document.getElementById('btnAudio');
+        const icon = document.getElementById('audioIcon');
+        if (!audioEnabled) {
+          try {
+            if (!audioCtx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              audioCtx = new AC();
+              audioGain = audioCtx.createGain();
+              audioGain.gain.value = 0.0001;
+              audioGain.connect(audioCtx.destination);
+
+              // Filtered pink-ish night wind noise
+              const bufSize = audioCtx.sampleRate * 3;
+              const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+              const data = buf.getChannelData(0);
+              let b0 = 0, b1 = 0, b2 = 0;
+              for (let i = 0; i < bufSize; i++) {
+                const white = Math.random() * 2 - 1;
+                b0 = 0.997 * b0 + white * 0.029;
+                b1 = 0.985 * b1 + white * 0.032;
+                b2 = 0.950 * b2 + white * 0.048;
+                data[i] = (b0 + b1 + b2) * 0.28;
+              }
+              const noise = audioCtx.createBufferSource();
+              noise.buffer = buf;
+              noise.loop = true;
+
+              const filter = audioCtx.createBiquadFilter();
+              filter.type = 'bandpass';
+              filter.frequency.value = 340;
+              filter.Q.value = 1.4;
+
+              const lfo = audioCtx.createOscillator();
+              lfo.frequency.value = 0.14;
+              const lfoGain = audioCtx.createGain();
+              lfoGain.gain.value = 150;
+              lfo.connect(lfoGain);
+              lfoGain.connect(filter.frequency);
+
+              const windGain = audioCtx.createGain();
+              windGain.gain.value = 0.25;
+
+              noise.connect(filter);
+              filter.connect(windGain);
+              windGain.connect(audioGain);
+              noise.start();
+              lfo.start();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            audioGain.gain.setTargetAtTime(0.45, audioCtx.currentTime, 0.8);
+            audioEnabled = true;
+            btn.classList.add('active');
+            icon.innerHTML = '&#128266;';
+
+            // Occasional ethereal pentatonic crystalline chime
+            const notes = [523.25, 587.33, 659.25, 783.99, 987.77, 1046.5];
+            chimeTimer = setInterval(() => {
+              if (!audioEnabled || !audioCtx) return;
+              if (Math.random() > 0.55) return;
+              const now = audioCtx.currentTime;
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.value = notes[Math.floor(Math.random() * notes.length)];
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.exponentialRampToValueAtTime(0.045, now + 0.08);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 2.8);
+              osc.connect(g);
+              g.connect(audioGain);
+              osc.start(now);
+              osc.stop(now + 3.0);
+            }, 2200);
+          } catch (e) {
+            console.warn('WebAudio unavailable:', e);
+          }
+        } else {
+          audioEnabled = false;
+          if (audioGain && audioCtx) {
+            audioGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.35);
+          }
+          if (chimeTimer) {
+            clearInterval(chimeTimer);
+            chimeTimer = null;
+          }
+          btn.classList.remove('active');
+          icon.innerHTML = '&#128263;';
+        }
+      }
+
+      // Physics Update
+      function stepPhysics(dt) {
+        state.time += dt;
+        state.bloomAge += dt;
+        const targetDay = state.dayMode ? 1 : 0;
+        state.dayMix = lerp(state.dayMix, targetDay, 1 - Math.exp(-2.2 * dt));
+
+        // Smooth camera easing
+        if (state.autoOrbit && !state.isDragging) {
+          state.targetYaw += dt * 0.14;
+        }
+        // Subtle living camera breathing
+        const breathPitch = Math.sin(state.time * 0.42) * 0.015;
+        const pointerTiltYaw = ((state.pointerX - 0.5) * 0.12) * (state.isDragging ? 0 : 1);
+        const pointerTiltPitch = ((0.5 - state.pointerY) * 0.07) * (state.isDragging ? 0 : 1);
+
+        state.camYaw = lerp(state.camYaw, state.targetYaw + pointerTiltYaw, 1 - Math.exp(-5.0 * dt));
+        state.camPitch = lerp(state.camPitch, clamp(state.targetPitch + breathPitch + pointerTiltPitch, -0.25, 0.88), 1 - Math.exp(-5.0 * dt));
+        state.camDist = lerp(state.camDist, state.targetDist, 1 - Math.exp(-6.0 * dt));
+
+        // Pointer impulse decay
+        state.pointerVelX *= Math.exp(-8 * dt);
+        state.pointerVelY *= Math.exp(-8 * dt);
+
+        // Update each plant's stem & floret spring physics
+        const t = state.time;
+        for (const plant of plants) {
+          const tipApproxX = plant.base.x + plant.leanX + plant.swayX;
+          const tipApproxY = plant.base.y + plant.height;
+          const tipApproxZ = plant.base.z + plant.leanZ + plant.swayZ;
+
+          const wind = sampleWind(t + plant.phase, tipApproxX, tipApproxY, tipApproxZ, state.windStrength);
+
+          // Interactive cursor aerodynamic push + subtle phototropism
+          let cursorForceX = 0;
+          let cursorForceZ = 0;
+          if (state.pointerActive && t - state.lastPointerMove < 2.2) {
+            const dx = (state.pointerX - 0.5) * 420 - tipApproxX;
+            const dy = (0.5 - state.pointerY) * 320 - (tipApproxY - 40);
+            const dist = Math.hypot(dx, dy);
+            if (dist < 240) {
+              const proximity = (1 - dist / 240);
+              // Gentle lean toward cursor + velocity wave push
+              cursorForceX = state.pointerVelX * 0.08 * proximity + dx * 0.18 * proximity * 0.35;
+              cursorForceZ = (Math.abs(state.pointerVelX) + Math.abs(state.pointerVelY)) * 0.03 * proximity * Math.sin(t * 4 + plant.phase);
+            }
+          }
+
+          // Stem spring-damper
+          const stiffness = 13.5;
+          const damping = 3.1;
+          const targetX = wind.x * 26 + cursorForceX;
+          const targetZ = wind.z * 26 + cursorForceZ;
+
+          const ax = (targetX - plant.swayX) * stiffness - plant.velX * damping;
+          const az = (targetZ - plant.swayZ) * stiffness - plant.velZ * damping;
+          plant.velX += ax * dt;
+          plant.velZ += az * dt;
+          plant.swayX += plant.velX * dt;
+          plant.swayZ += plant.velZ * dt;
+
+          // Compute stem tip velocity for secondary motion on florets & stamens
+          const curTip = v3(
+            plant.base.x + plant.leanX + plant.swayX,
+            plant.base.y + plant.height,
+            plant.base.z + plant.leanZ + plant.swayZ
+          );
+          const rawTipVel = vScale(vSub(curTip, plant.prevTip), 1 / Math.max(dt, 0.005));
+          plant.tipVel = vMix(plant.tipVel, rawTipVel, 1 - Math.exp(-9 * dt));
+          plant.prevTip = curTip;
+
+          // Update floret pedicel secondary spring lag (bounded to keep pedicel organic)
+          for (const fl of plant.florets) {
+            const fw = sampleWind(t * 1.18 + fl.phase, curTip.x, curTip.y, curTip.z, state.windStrength);
+            const flStiff = 26;
+            const flDamp = 5.2;
+            const flTargetX = clamp(fw.x * 3.5 - plant.tipVel.x * 0.045, -6, 6);
+            const flTargetY = clamp(fw.y * 2.5 + Math.sin(t * 1.4 + fl.phase) * 1.5, -4, 4);
+            const flTargetZ = clamp(fw.z * 3.5 - plant.tipVel.z * 0.045, -6, 6);
+
+            fl.velX += ((flTargetX - fl.swayX) * flStiff - fl.velX * flDamp) * dt;
+            fl.velY += ((flTargetY - fl.swayY) * flStiff - fl.velY * flDamp) * dt;
+            fl.velZ += ((flTargetZ - fl.swayZ) * flStiff - fl.velZ * flDamp) * dt;
+            fl.swayX = clamp(fl.swayX + fl.velX * dt, -7.5, 7.5);
+            fl.swayY = clamp(fl.swayY + fl.velY * dt, -5.5, 5.5);
+            fl.swayZ = clamp(fl.swayZ + fl.velZ * dt, -7.5, 7.5);
+          }
+        }
+
+        // Update particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          const w = sampleWind(t * 0.6 + pt.phase, pt.x, pt.y, pt.z, state.windStrength * 0.7);
+          if (pt.kind === 'firefly') {
+            pt.x += (Math.sin(t * 0.45 + pt.phase) * 14 + w.x * 12) * dt;
+            pt.y += (Math.cos(t * 0.62 + pt.phase * 1.3) * 10 + Math.sin(t * 0.25 + pt.phase) * 5) * dt;
+            pt.z += (Math.cos(t * 0.51 + pt.phase * 0.8) * 14 + w.z * 12) * dt;
+            if (pt.y > 320) pt.y = -210;
+            if (pt.y < -230) pt.y = 290;
+          } else if (pt.kind === 'spore') {
+            pt.x += (w.x * 18 + Math.sin(t * 1.2 + pt.phase) * 8) * dt;
+            pt.y += (pt.vy + Math.sin(t * 0.9 + pt.phase) * 4) * dt;
+            pt.z += (w.z * 18 + Math.cos(t * 1.1 + pt.phase) * 8) * dt;
+            if (pt.y > 330) {
+              pt.y = -225;
+              pt.x = (Math.sin(pt.phase * 19.3 + t) * 0.5) * 480;
+              pt.z = (Math.cos(pt.phase * 13.7 + t) * 0.5) * 380;
+            }
+          } else {
+            // burst pollen
+            pt.vx += (w.x * 18 - pt.vx * 1.1) * dt;
+            pt.vy += (12 - pt.vy * 0.9) * dt;
+            pt.vz += (w.z * 18 - pt.vz * 1.1) * dt;
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.z += pt.vz * dt;
+            pt.life -= dt / pt.maxLife;
+            if (pt.life <= 0) {
+              particles.splice(i, 1);
+            }
+          }
+        }
+      }
+
+      // Color helpers blending Night Bioluminescence <-> Rare Daylight Sunlit
+      function hsl(h, s, l, a = 1) {
+        return `hsla(${h.toFixed(1)}, ${s.toFixed(1)}%, ${l.toFixed(1)}%, ${a.toFixed(3)})`;
+      }
+
+      // Draw Atmospheric Background (Moonlit Mist / Rare Sunlight)
+      function drawBackground(cam) {
+        const w = state.width;
+        const h = state.height;
+        const dm = state.dayMix;
+
+        // Sky / Backdrop gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+        bgGrad.addColorStop(0, hsl(lerp(222, 203, dm), lerp(68, 56, dm), lerp(3.5, 16, dm)));
+        bgGrad.addColorStop(0.52, hsl(lerp(218, 198, dm), lerp(64, 52, dm), lerp(7.5, 25, dm)));
+        bgGrad.addColorStop(1, hsl(lerp(214, 190, dm), lerp(55, 44, dm), lerp(4.0, 13, dm)));
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // Soft Moon or Rare Sun Halo behind/above
+        const celestialX = w * lerp(0.76, 0.74, dm) - state.camYaw * 24;
+        const celestialY = h * lerp(0.18, 0.16, dm);
+        const haloR = Math.min(w, h) * lerp(0.45, 0.68, dm);
+        const halo = ctx.createRadialGradient(celestialX, celestialY, 6, celestialX, celestialY, haloR);
+        if (dm < 0.5) {
+          halo.addColorStop(0, 'rgba(180, 232, 255, 0.34)');
+          halo.addColorStop(0.18, 'rgba(90, 175, 255, 0.13)');
+          halo.addColorStop(0.55, 'rgba(35, 95, 190, 0.04)');
+          halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        } else {
+          halo.addColorStop(0, 'rgba(255, 244, 198, 0.65)');
+          halo.addColorStop(0.24, 'rgba(255, 224, 155, 0.28)');
+          halo.addColorStop(0.58, 'rgba(110, 195, 245, 0.12)');
+          halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        }
+        ctx.fillStyle = halo;
+        ctx.fillRect(0, 0, w, h);
+
+        // Crescent/Full Moon or Sun disc
+        ctx.save();
+        ctx.globalAlpha = lerp(0.72, 0.68, dm);
+        const discR = Math.min(w, h) * lerp(0.036, 0.052, dm);
+        const discGrad = ctx.createRadialGradient(celestialX, celestialY, 0, celestialX, celestialY, discR);
+        discGrad.addColorStop(0, dm < 0.5 ? '#eefaff' : '#fffbe8');
+        discGrad.addColorStop(0.8, dm < 0.5 ? 'rgba(165, 225, 255, 0.75)' : 'rgba(255, 230, 155, 0.7)');
+        discGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = discGrad;
+        ctx.beginPath();
+        ctx.arc(celestialX, celestialY, discR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Feathered Soft Volumetric Light Shafts (zero hard edges!)
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        for (let b = 0; b < 3; b++) {
+          const swayBeam = Math.sin(state.time * 0.25 + b * 2.1) * 35;
+          const topX = w * (0.60 + b * 0.11) + swayBeam;
+          const botX = topX - w * 0.34;
+          const halfSpan = w * (0.13 + b * 0.045);
+          const beamAlpha = lerp(0.052, 0.105, dm) * (1 - b * 0.2);
+
+          // Cross-beam feathered gradient perpendicular to ray direction
+          const mx = (topX + botX) * 0.5;
+          const my = h * 0.45;
+          const dx = botX - topX;
+          const dy = h;
+          const len = Math.hypot(dx, dy) || 1;
+          const px = -dy / len;
+          const py = dx / len;
+
+          const beamGrad = ctx.createLinearGradient(
+            mx - px * halfSpan, my - py * halfSpan,
+            mx + px * halfSpan, my + py * halfSpan
+          );
+          const coreCol = dm < 0.5 ? `rgba(88, 198, 255, ${beamAlpha})` : `rgba(255, 236, 175, ${beamAlpha})`;
+          beamGrad.addColorStop(0, 'rgba(0,0,0,0)');
+          beamGrad.addColorStop(0.32, coreCol);
+          beamGrad.addColorStop(0.5, coreCol);
+          beamGrad.addColorStop(0.68, coreCol);
+          beamGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+          ctx.fillStyle = beamGrad;
+          ctx.beginPath();
+          ctx.moveTo(topX - halfSpan, 0);
+          ctx.lineTo(topX + halfSpan, 0);
+          ctx.lineTo(botX + halfSpan * 1.4, h);
+          ctx.lineTo(botX - halfSpan * 1.4, h);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Subtle atmospheric dual flower aura around Blue & Red Spider Lilies
+        const bloomFactor = smoothstep(0.15, 0.9, state.bloomAge / state.bloomDuration);
+        const pulse = 0.88 + 0.12 * Math.sin(state.time * 1.15);
+        const auraR = Math.min(w, h) * 0.36 * (0.4 + 0.6 * bloomFactor);
+
+        const blueHeroP = projectPoint(v3(plants[0].base.x + plants[0].leanX + plants[0].swayX, plants[0].base.y + plants[0].height, plants[0].base.z + plants[0].swayZ), cam);
+        if (blueHeroP) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const aura = ctx.createRadialGradient(blueHeroP.x, blueHeroP.y, 4, blueHeroP.x, blueHeroP.y, auraR);
+          aura.addColorStop(0, `rgba(65, 215, 255, ${lerp(0.22, 0.14, dm) * pulse * bloomFactor})`);
+          aura.addColorStop(0.45, `rgba(25, 120, 245, ${lerp(0.10, 0.07, dm) * pulse * bloomFactor})`);
+          aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = aura;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+
+        const redHeroP = projectPoint(v3(plants[2].base.x + plants[2].leanX + plants[2].swayX, plants[2].base.y + plants[2].height, plants[2].base.z + plants[2].swayZ), cam);
+        if (redHeroP) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const rAura = ctx.createRadialGradient(redHeroP.x, redHeroP.y, 4, redHeroP.x, redHeroP.y, auraR * 0.94);
+          rAura.addColorStop(0, `rgba(255, 78, 72, ${lerp(0.21, 0.14, dm) * pulse * bloomFactor})`);
+          rAura.addColorStop(0.45, `rgba(205, 24, 48, ${lerp(0.10, 0.06, dm) * pulse * bloomFactor})`);
+          rAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = rAura;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+        }
+      }
+
+      // Draw Foreground / Background Grass Blades & Ground Mist
+      function drawGroundAndGrass(cam) {
+        const w = state.width;
+        const h = state.height;
+        const dm = state.dayMix;
+
+        // Soft misty ground floor gradient
+        const groundP = projectPoint(v3(0, -230, 0), cam);
+        const groundY = groundP ? groundP.y : h * 0.88;
+        const mistGrad = ctx.createLinearGradient(0, groundY - 90, 0, h);
+        mistGrad.addColorStop(0, 'rgba(10, 28, 56, 0)');
+        mistGrad.addColorStop(0.45, hsl(lerp(212, 202, dm), 50, lerp(11, 17, dm), 0.35));
+        mistGrad.addColorStop(1, hsl(lerp(220, 210, dm), 60, lerp(3, 6, dm), 0.94));
+        ctx.fillStyle = mistGrad;
+        ctx.fillRect(0, Math.max(0, groundY - 90), w, h);
+
+        // Sort grass blades back-to-front
+        const projectedGrass = [];
+        for (const g of grassBlades) {
+          const wind = sampleWind(state.time + g.phase, g.x, g.y, g.z, state.windStrength * 0.85);
+          const base = v3(g.x, g.y, g.z);
+          const mid = v3(
+            g.x + g.arch * 0.45 + wind.x * 9,
+            g.y + g.height * 0.55,
+            g.z + g.archZ * 0.45 + wind.z * 9
+          );
+          const tip = v3(
+            g.x + g.arch + wind.x * 24,
+            g.y + g.height - Math.abs(wind.x) * 3,
+            g.z + g.archZ + wind.z * 24
+          );
+          const p0 = projectPoint(base, cam);
+          const p1 = projectPoint(mid, cam);
+          const p2 = projectPoint(tip, cam);
+          if (!p0 || !p1 || !p2) continue;
+          projectedGrass.push({ p0, p1, p2, w: g.width * p0.scale, tint: g.tint, z: p0.z });
+        }
+        projectedGrass.sort((a, b) => b.z - a.z);
+
+        for (const gb of projectedGrass) {
+          const depthFade = clamp(1 - (gb.z - 550) / 700, 0.22, 0.95);
+          const grad = ctx.createLinearGradient(gb.p0.x, gb.p0.y, gb.p2.x, gb.p2.y);
+          grad.addColorStop(0, hsl(lerp(205, 165, dm), 45, lerp(6, 10, dm), 0.9 * depthFade));
+          grad.addColorStop(1, hsl(lerp(192, 155, dm), 62, lerp(22, 26, dm), 0.55 * depthFade));
+          ctx.fillStyle = grad;
+
+          // Tapered curved grass blade
+          const dx = gb.p1.x - gb.p0.x;
+          const dy = gb.p1.y - gb.p0.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+          const hw = Math.max(0.8, gb.w * 0.55);
+
+          ctx.beginPath();
+          ctx.moveTo(gb.p0.x - nx * hw, gb.p0.y - ny * hw);
+          ctx.quadraticCurveTo(gb.p1.x - nx * hw * 0.55, gb.p1.y - ny * hw * 0.55, gb.p2.x, gb.p2.y);
+          ctx.quadraticCurveTo(gb.p1.x + nx * hw * 0.55, gb.p1.y + ny * hw * 0.55, gb.p0.x + nx * hw, gb.p0.y + ny * hw);
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+
+      // Build & Collect All Depth-Sorted 3D Primitives for All Spider Lily Plants
+      function drawPlants(cam) {
+        const t = state.time;
+        const dm = state.dayMix;
+        const primitives = [];
+
+        // Light vector for petal shading
+        const lightDir = vNorm(v3(0.42, 0.78, 0.45));
+
+        for (const plant of plants) {
+          const isRed = plant.species === 'red';
+          // Staged bloom progress for this specimen
+          const rawProgress = clamp((state.bloomAge - plant.bloomDelay) / state.bloomDuration, 0, 1) * plant.maxBloom;
+          const breathe = Math.sin(t * 0.92 + plant.phase) * 0.022 * smoothstep(0.5, 1.0, rawProgress);
+          const plantBloom = clamp(rawProgress + breathe, 0.02, 1.04);
+
+          // 1. Stem (Scape) Curve
+          const stemSteps = 22;
+          const stemPts = [];
+          const droop = (plant.swayX * plant.swayX + plant.swayZ * plant.swayZ) * 0.0028;
+          for (let i = 0; i <= stemSteps; i++) {
+            const s = i / stemSteps;
+            const bend = Math.pow(s, 1.65);
+            const px = plant.base.x + (plant.leanX + plant.swayX) * bend;
+            const py = plant.base.y + plant.height * s - droop * bend;
+            const pz = plant.base.z + (plant.leanZ + plant.swayZ) * bend;
+            stemPts.push(v3(px, py, pz));
+          }
+
+          // Stem segments as 3D depth-sorted ribbons
+          for (let i = 0; i < stemSteps; i++) {
+            const a = stemPts[i];
+            const b = stemPts[i + 1];
+            const pa = projectPoint(a, cam);
+            const pb = projectPoint(b, cam);
+            if (!pa || !pb) continue;
+            const s = i / stemSteps;
+            const rad = plant.stemRadius * lerp(1.18, 0.72, s) * pa.scale;
+            const zAvg = (pa.z + pb.z) * 0.5;
+            primitives.push({
+              type: 'stemSeg',
+              z: zAvg,
+              pa,
+              pb,
+              rad,
+              s,
+              isRed,
+              pulse: Math.sin(t * 1.15 - s * 4.5 + plant.phase) * 0.5 + 0.5
+            });
+          }
+
+          // Stem Apex Frame
+          const apex = stemPts[stemSteps];
+          const preApex = stemPts[stemSteps - 2];
+          const stemUp = vNorm(vSub(apex, preApex));
+          const tmpRef = Math.abs(stemUp.x) < 0.8 ? v3(1, 0, 0) : v3(0, 0, 1);
+          const stemRight = vNorm(vCross(tmpRef, stemUp));
+          const stemFwd = vNorm(vCross(stemUp, stemRight));
+
+          // 2. Spathe Bracts (Papery sheaths peeling back from stem top)
+          const spatheOpen = smoothstep(0.05, 0.35, plantBloom);
+          for (const br of plant.bracts) {
+            const dirOut = vAdd(vScale(stemRight, Math.cos(br.angle)), vScale(stemFwd, Math.sin(br.angle)));
+            const brSteps = 6;
+            const leftPts = [];
+            const rightPts = [];
+            let zSum = 0;
+            let valid = true;
+            for (let k = 0; k <= brSteps; k++) {
+              const u = k / brSteps;
+              const openAng = lerp(0.12, 1.35 + br.droop, spatheOpen) * u;
+              const p = vAdd(
+                apex,
+                vAdd(
+                  vScale(stemUp, Math.cos(openAng) * br.len * u - 3),
+                  vScale(dirOut, Math.sin(openAng) * br.len * u)
+                )
+              );
+              const side = vCross(stemUp, dirOut);
+              const hw = br.width * Math.sin(Math.pow(u, 0.6) * Math.PI) * 0.5;
+              const pL = projectPoint(vAdd(p, vScale(side, hw)), cam);
+              const pR = projectPoint(vSub(p, vScale(side, hw)), cam);
+              if (!pL || !pR) { valid = false; break; }
+              leftPts.push(pL);
+              rightPts.push(pR);
+              zSum += (pL.z + pR.z) * 0.5;
+            }
+            if (valid) {
+              primitives.push({
+                type: 'bract',
+                z: zSum / (brSteps + 1),
+                leftPts,
+                rightPts
+              });
+            }
+          }
+
+          // 3. Florets around the Umbel
+          for (const fl of plant.florets) {
+            const flProgress = clamp((plantBloom - fl.bloomDelay * 0.08) / 0.88, 0.03, 1.02);
+            const flUnfurl = easeOutCubic(smoothstep(0.06, 0.62, flProgress));
+            const petalCurlProgress = easeInOutSine(smoothstep(0.18, 0.85, flProgress));
+            const stamenUnfurl = easeOutCubic(smoothstep(0.32, 0.98, flProgress));
+
+            // Pedicel (short stalk radiating from apex)
+            const az = fl.azimuth;
+            const radialVec = vAdd(vScale(stemRight, Math.cos(az)), vScale(stemFwd, Math.sin(az)));
+            // Closed bud stands upright; open floret fans outward horizontally
+            const elev = lerp(1.38, fl.elevation, flUnfurl);
+            const pedDir = vNorm(vAdd(vScale(radialVec, Math.cos(elev)), vScale(stemUp, Math.sin(elev))));
+
+            const pedStart = vAdd(apex, vScale(stemUp, 2));
+            const pedLen = fl.pedicelLen * lerp(0.55, 1.0, flUnfurl);
+            const pedEndRaw = vAdd(pedStart, vScale(pedDir, pedLen));
+            const swayedTarget = vAdd(pedEndRaw, v3(fl.swayX, fl.swayY, fl.swayZ));
+            // Rigid length preservation: pedicel pivots organically without ever stretching
+            const pedEnd = vAdd(pedStart, vScale(vNorm(vSub(swayedTarget, pedStart)), pedLen));
+
+            const pPed0 = projectPoint(pedStart, cam);
+            const pPed1 = projectPoint(pedEnd, cam);
+            if (!pPed0 || !pPed1) continue;
+
+            primitives.push({
+              type: 'pedicel',
+              z: (pPed0.z + pPed1.z) * 0.5,
+              p0: pPed0,
+              p1: pPed1,
+              w: 2.2 * plant.scale * pPed0.scale
+            });
+
+            // Floret local orthonormal frame
+            const flFwd = vNorm(vSub(pedEnd, pedStart));
+            const flCross = vCross(flFwd, stemUp);
+            const flRight = vNorm(vLen(flCross) > 1e-4 ? flCross : stemRight);
+            const flUp = vNorm(vCross(flRight, flFwd));
+
+            // Green-indigo inferior ovary at base of flower head
+            const ovaryPos = vAdd(pedEnd, vScale(flFwd, 4 * plant.scale));
+            const pOvary = projectPoint(ovaryPos, cam);
+            if (pOvary) {
+              primitives.push({
+                type: 'ovary',
+                z: pOvary.z,
+                p: pOvary,
+                r: 4.5 * plant.scale * pOvary.scale
+              });
+            }
+
+            // 4. 6 Recurved Ruffled Tepals (Petals)
+            const petalOrigin = vAdd(pedEnd, vScale(flFwd, 6 * plant.scale));
+            const biolumWave = 0.5 + 0.5 * Math.sin(t * 1.15 - fl.phase * 0.5);
+            const pThroat = projectPoint(petalOrigin, cam);
+            if (pThroat && flProgress > 0.2) {
+              primitives.push({
+                type: 'floretGlow',
+                z: pThroat.z + 1.5,
+                p: pThroat,
+                r: 22 * plant.scale * pThroat.scale,
+                isRed,
+                intensity: smoothstep(0.2, 0.9, flProgress) * (0.72 + 0.28 * biolumWave)
+              });
+            }
+
+            for (const pt of fl.petals) {
+              const pRad = vAdd(vScale(flRight, Math.cos(pt.angle)), vScale(flUp, Math.sin(pt.angle)));
+              const pBinorm = vNorm(vCross(flFwd, pRad));
+
+              const segs = 15;
+              const spine3D = [];
+              const left2D = [];
+              const right2D = [];
+              const spine2D = [];
+
+              let cur = v3(petalOrigin.x, petalOrigin.y, petalOrigin.z);
+              const ds = (pt.length * lerp(0.45, 1.0, flProgress)) / segs;
+
+              let normalAccum = v3(0, 0, 0);
+              let zAccum = 0;
+              let valid = true;
+
+              for (let k = 0; k <= segs; k++) {
+                const u = k / segs;
+                // Recurved spider lily arch: gently opens forward, then curls gracefully backward!
+                const openTheta = petalCurlProgress * (0.45 * u + 2.18 * pt.curlExtra * Math.pow(u, 1.48) + 0.52 * Math.pow(u, 3.0));
+                const budTheta = (1 - petalCurlProgress) * (0.28 * Math.sin(u * Math.PI));
+                // Living flutter wave traveling base -> tip
+                const windScale = 0.04 + state.windStrength * 0.095;
+                const flutter = Math.sin(t * 2.45 - u * 4.2 + pt.phase) * windScale * u * u * petalCurlProgress;
+                const sideWave = Math.cos(t * 1.85 - u * 3.5 + pt.phase * 1.4) * (windScale * 0.7) * u * petalCurlProgress;
+
+                const theta = openTheta + budTheta + flutter;
+                const tangent = vNorm(vAdd(
+                  vAdd(vScale(flFwd, Math.cos(theta)), vScale(pRad, Math.sin(theta))),
+                  vScale(pBinorm, sideWave)
+                ));
+
+                if (k > 0) {
+                  cur = vAdd(cur, vScale(tangent, ds));
+                }
+                spine3D.push(cur);
+
+                const sNorm = vNorm(vCross(pBinorm, tangent));
+                normalAccum = vAdd(normalAccum, sNorm);
+
+                // Width envelope + ruffled Lycoris margins
+                const widthEnv = Math.pow(Math.sin(Math.pow(u, 0.70) * Math.PI), 0.72);
+                const hw = pt.width * widthEnv * lerp(0.42, 1.0, flUnfurl);
+
+                const ruffleL = Math.sin(u * Math.PI * pt.ruffleFreq + pt.phase + t * 0.75) * hw * 0.44 * Math.sin(u * Math.PI) * petalCurlProgress;
+                const ruffleR = Math.sin(u * Math.PI * pt.ruffleFreq + pt.phase + 1.2 + t * 0.75) * hw * 0.44 * Math.sin(u * Math.PI) * petalCurlProgress;
+
+                // Slight cupping/arch in cross-section
+                const cup = hw * 0.18;
+                const wL = vAdd(vAdd(cur, vScale(pBinorm, hw)), vScale(sNorm, ruffleL - cup));
+                const wR = vAdd(vSub(cur, vScale(pBinorm, hw)), vScale(sNorm, ruffleR - cup));
+
+                const pS = projectPoint(cur, cam);
+                const pL = projectPoint(wL, cam);
+                const pR = projectPoint(wR, cam);
+                if (!pS || !pL || !pR) { valid = false; break; }
+
+                spine2D.push(pS);
+                left2D.push(pL);
+                right2D.push(pR);
+                zAccum += pS.z;
+              }
+
+              if (valid) {
+                const avgNorm = vNorm(normalAccum);
+                const viewDir = vNorm(vSub(cam.camPos, spine3D[Math.floor(segs * 0.45)]));
+                const lightDot = Math.abs(vDot(avgNorm, lightDir));
+                const rimDot = 1 - Math.abs(vDot(avgNorm, viewDir));
+                // Sort by mid-arch depth so overlapping petals layer cleanly
+                const sortZ = spine2D[Math.floor(segs * 0.48)].z * 0.65 + (zAccum / (segs + 1)) * 0.35;
+
+                primitives.push({
+                  type: 'petal',
+                  z: sortZ,
+                  spine2D,
+                  left2D,
+                  right2D,
+                  isRed,
+                  hueShift: pt.hueShift,
+                  lightDot,
+                  rimDot,
+                  biolum: biolumWave,
+                  openness: flProgress
+                });
+              }
+            }
+
+            // 5. 6 Long Sweeping Spider Stamens + 1 Extra-Long Pistil
+            const filamentList = [
+              ...fl.stamens.map((s) => ({ ...s, isPistil: false })),
+              { ...fl.pistil, isPistil: true }
+            ];
+
+            for (const fm of filamentList) {
+              const sRad = vAdd(vScale(flRight, Math.cos(fm.angle)), vScale(flUp, Math.sin(fm.angle)));
+              const sBinorm = vNorm(vCross(flFwd, sRad));
+              // Iconic Spider Lily radial sunburst: sweeps wide outward, arches slightly, then curves gracefully upward at tip
+              const outDir = vNorm(vAdd(vScale(flFwd, 0.70), vScale(sRad, 0.70)));
+              const upHook = v3(0, 1, 0);
+
+              const fSegs = 12;
+              const fPts2D = [];
+              let cur = v3(petalOrigin.x, petalOrigin.y, petalOrigin.z);
+              const fLen = fm.length * stamenUnfurl;
+              const ds = fLen / fSegs;
+              let valid = true;
+
+              for (let k = 0; k <= fSegs; k++) {
+                const u = k / fSegs;
+                // Graceful spider-leg J-curve: outward first with slight gentle droop, then upward hook near tips
+                const uncoil = (1 - stamenUnfurl) * 1.25 * Math.sin(u * Math.PI * 1.2);
+                const gentleDroop = -0.14 * Math.sin(u * Math.PI) * (1 - u * 0.5);
+                const sweepUp = Math.pow(u, 2.2) * 0.78 * fm.upCurve + gentleDroop;
+                const whipLagX = Math.sin(t * 2.2 - u * 3.8 + fm.phase) * (4.0 + state.windStrength * 12) * u * u - fl.velX * 0.09 * u * u;
+                const whipLagZ = Math.cos(t * 1.9 - u * 3.4 + fm.phase) * (4.0 + state.windStrength * 12) * u * u - fl.velZ * 0.09 * u * u;
+
+                const dir = vNorm(vAdd(
+                  vAdd(vScale(outDir, 1 - u * 0.16), vScale(upHook, sweepUp + uncoil)),
+                  vScale(sBinorm, Math.sin(u * 2.6 + fm.phase) * 0.16)
+                ));
+
+                if (k > 0) {
+                  cur = vAdd(cur, vScale(dir, ds));
+                }
+                const wPos = vAdd(cur, v3(whipLagX, Math.sin(t * 2.6 - u * 3.1 + fm.phase) * 3.2 * u * u, whipLagZ));
+                const proj = projectPoint(wPos, cam);
+                if (!proj) { valid = false; break; }
+                fPts2D.push({ ...proj, world: wPos });
+              }
+
+              if (valid && fPts2D.length > 2) {
+                // Occasionally breathe tiny glowing pollen spores straight off active anthers
+                if (!fm.isPistil && stamenUnfurl > 0.8 && particles.length < 190 && Math.random() < 0.0022) {
+                  emitPollenBurst(fPts2D[fSegs].world, 1, isRed ? 6 : 195);
+                }
+                // Push individual filament segments so stamens weave realistically in front & behind petals!
+                for (let k = 0; k < fSegs; k++) {
+                  const pA = fPts2D[k];
+                  const pB = fPts2D[k + 1];
+                  primitives.push({
+                    type: 'filamentSeg',
+                    z: (pA.z + pB.z) * 0.5,
+                    pA,
+                    pB,
+                    u: (k + 0.5) / fSegs,
+                    isRed,
+                    isPistil: fm.isPistil,
+                    scale: plant.scale * pA.scale,
+                    biolum: biolumWave
+                  });
+                }
+
+                // Glowing Anther or Stigma at tip
+                const tipP = fPts2D[fSegs];
+                const prevP = fPts2D[fSegs - 1];
+                if (stamenUnfurl > 0.25) {
+                  primitives.push({
+                    type: fm.isPistil ? 'stigma' : 'anther',
+                    z: tipP.z - 0.5,
+                    p: tipP,
+                    prev: prevP,
+                    isRed,
+                    scale: plant.scale * tipP.scale,
+                    tilt: fm.antherTilt || 0,
+                    open: smoothstep(0.35, 0.95, stamenUnfurl),
+                    phase: fm.phase
+                  });
+                }
+              }
+            }
+          }
+        }
+
+        // Back-to-front Painter's Algorithm sort
+        primitives.sort((a, b) => b.z - a.z);
+
+        // Render all sorted primitives
+        for (const item of primitives) {
+          const depthAtten = clamp(1 - (item.z - 520) / 760, 0.32, 1.0);
+
+          if (item.type === 'stemSeg') {
+            const { pa, pb, rad, s, isRed, pulse } = item;
+            const stemHue = isRed
+              ? lerp(lerp(156, 144, s), lerp(142, 134, s), dm)
+              : lerp(lerp(178, 206, s), lerp(148, 172, s), dm);
+            const stemSat = lerp(lerp(46, 62, s), lerp(42, 50, s), dm);
+            const stemLit = lerp(lerp(16, 26, s), lerp(24, 34, s), dm) + pulse * 4 * (1 - dm);
+            ctx.strokeStyle = hsl(stemHue, stemSat, stemLit * depthAtten, 0.96);
+            ctx.lineWidth = Math.max(1.2, rad * 2);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(pa.x, pa.y);
+            ctx.lineTo(pb.x, pb.y);
+            ctx.stroke();
+
+            // Subtle moonlight highlight edge along stem
+            ctx.strokeStyle = hsl(isRed ? 8 : 200, 88, 72, 0.14 * depthAtten * (0.6 + 0.4 * pulse));
+            ctx.lineWidth = Math.max(0.6, rad * 0.55);
+            ctx.beginPath();
+            ctx.moveTo(pa.x - rad * 0.45, pa.y);
+            ctx.lineTo(pb.x - rad * 0.45, pb.y);
+            ctx.stroke();
+          }
+
+          else if (item.type === 'bract') {
+            const { leftPts, rightPts } = item;
+            ctx.beginPath();
+            ctx.moveTo(leftPts[0].x, leftPts[0].y);
+            for (let i = 1; i < leftPts.length; i++) ctx.lineTo(leftPts[i].x, leftPts[i].y);
+            for (let i = rightPts.length - 1; i >= 0; i--) ctx.lineTo(rightPts[i].x, rightPts[i].y);
+            ctx.closePath();
+            ctx.fillStyle = hsl(212, 34, lerp(28, 42, dm), 0.52 * depthAtten);
+            ctx.fill();
+            ctx.strokeStyle = hsl(202, 58, 65, 0.25 * depthAtten);
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+
+          else if (item.type === 'pedicel') {
+            ctx.strokeStyle = hsl(lerp(195, 165, dm), 54, lerp(26, 36, dm), 0.92 * depthAtten);
+            ctx.lineWidth = Math.max(1, item.w);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(item.p0.x, item.p0.y);
+            ctx.lineTo(item.p1.x, item.p1.y);
+            ctx.stroke();
+          }
+
+          else if (item.type === 'ovary') {
+            const g = ctx.createRadialGradient(item.p.x - item.r * 0.25, item.p.y - item.r * 0.25, 0.5, item.p.x, item.p.y, item.r);
+            g.addColorStop(0, hsl(192, 65, lerp(48, 56, dm), 0.98));
+            g.addColorStop(1, hsl(212, 62, lerp(18, 28, dm), 0.98));
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(item.p.x, item.p.y, Math.max(1.5, item.r), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          else if (item.type === 'floretGlow') {
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            const r = Math.max(4, item.r);
+            const g = ctx.createRadialGradient(item.p.x, item.p.y, 1, item.p.x, item.p.y, r);
+            if (item.isRed) {
+              g.addColorStop(0, `rgba(255, 92, 82, ${0.34 * item.intensity * lerp(1.0, 0.55, dm) * depthAtten})`);
+              g.addColorStop(0.5, `rgba(215, 28, 46, ${0.15 * item.intensity * lerp(1.0, 0.55, dm) * depthAtten})`);
+            } else {
+              g.addColorStop(0, `rgba(120, 235, 255, ${0.34 * item.intensity * lerp(1.0, 0.55, dm) * depthAtten})`);
+              g.addColorStop(0.5, `rgba(45, 145, 255, ${0.14 * item.intensity * lerp(1.0, 0.55, dm) * depthAtten})`);
+            }
+            g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(item.p.x, item.p.y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          else if (item.type === 'petal') {
+            const { spine2D, left2D, right2D, isRed, hueShift, lightDot, rimDot, biolum, openness } = item;
+            const n = left2D.length;
+            const pBase = spine2D[0];
+            const pTip = spine2D[n - 1];
+
+            // Build smooth closed petal silhouette path
+            ctx.beginPath();
+            ctx.moveTo(left2D[0].x, left2D[0].y);
+            for (let i = 1; i < n - 1; i++) {
+              const mx = (left2D[i].x + left2D[i + 1].x) * 0.5;
+              const my = (left2D[i].y + left2D[i + 1].y) * 0.5;
+              ctx.quadraticCurveTo(left2D[i].x, left2D[i].y, mx, my);
+            }
+            ctx.lineTo(pTip.x, pTip.y);
+            for (let i = n - 1; i > 0; i--) {
+              const mx = (right2D[i].x + right2D[i - 1].x) * 0.5;
+              const my = (right2D[i].y + right2D[i - 1].y) * 0.5;
+              ctx.quadraticCurveTo(right2D[i].x, right2D[i].y, mx, my);
+            }
+            ctx.closePath();
+
+            // Rich iridescent petal gradient: Blue (sapphire -> cyan-ice) or Red Higanbana (deep ruby-crimson -> scarlet -> ember-coral)
+            const hBase = isRed ? 350 + hueShift * 0.45 : 232 + hueShift;
+            const hMid = isRed ? 358 + hueShift * 0.4 : 208 + hueShift * 0.7;
+            const hTip = isRed ? 6 + hueShift * 0.35 : 186 + hueShift * 0.4;
+            const hEdge = isRed ? 14 : 182;
+            const litBoost = lightDot * 14 + biolum * 7 * (1 - dm) + dm * 8;
+
+            const grad = ctx.createLinearGradient(pBase.x, pBase.y, pTip.x, pTip.y);
+            grad.addColorStop(0, hsl(hBase, 88, clamp((isRed ? 22 : 28) + litBoost * 0.5, 16, 48), 0.94 * depthAtten));
+            grad.addColorStop(0.42, hsl(hMid, 95, clamp((isRed ? 43 : 48) + litBoost, 30, 72), 0.88 * depthAtten));
+            grad.addColorStop(0.78, hsl(hTip, 98, clamp((isRed ? 56 : 65) + litBoost, 42, 84), 0.84 * depthAtten));
+            grad.addColorStop(1, hsl(hEdge, 100, clamp((isRed ? 74 : 84) + litBoost * 0.5, 64, 95), 0.90 * depthAtten));
+
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Luminous ruffled edge rim-light (gives crisp 3D petal separation!)
+            const rimAlpha = (0.32 + rimDot * 0.48 + biolum * 0.16 * (1 - dm)) * depthAtten;
+            ctx.strokeStyle = hsl(isRed ? 8 : 188, 100, lerp(isRed ? 72 : 80, isRed ? 82 : 88, dm), rimAlpha);
+            ctx.lineWidth = Math.max(0.7, 1.3 * spine2D[0].scale);
+            ctx.stroke();
+
+            // Delicate translucent central & parallel veins
+            if (openness > 0.15) {
+              ctx.save();
+              ctx.globalCompositeOperation = 'screen';
+              ctx.strokeStyle = hsl(isRed ? 8 : 186, 100, isRed ? 76 : 84, (0.26 + biolum * 0.22 * (1 - dm)) * depthAtten);
+              ctx.lineWidth = Math.max(0.6, 1.05 * spine2D[0].scale);
+              ctx.beginPath();
+              ctx.moveTo(spine2D[0].x, spine2D[0].y);
+              for (let i = 1; i < n; i++) {
+                ctx.lineTo(spine2D[i].x, spine2D[i].y);
+              }
+              ctx.stroke();
+
+              // Lateral fine veins
+              ctx.strokeStyle = hsl(isRed ? 2 : 194, 95, 74, 0.14 * depthAtten);
+              ctx.lineWidth = Math.max(0.4, 0.6 * spine2D[0].scale);
+              for (const sideArr of [left2D, right2D]) {
+                ctx.beginPath();
+                for (let i = 0; i < n; i++) {
+                  const vx = lerp(spine2D[i].x, sideArr[i].x, 0.52);
+                  const vy = lerp(spine2D[i].y, sideArr[i].y, 0.52);
+                  if (i === 0) ctx.moveTo(vx, vy);
+                  else ctx.lineTo(vx, vy);
+                }
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          }
+
+          else if (item.type === 'filamentSeg') {
+            const { pA, pB, u, isRed, isPistil, scale, biolum } = item;
+            // Taper gracefully from base to glowing tip
+            const thickness = Math.max(0.65, (isPistil ? 1.85 : 1.55) * lerp(1.15, 0.52, u) * scale);
+            const h = isRed
+              ? (isPistil ? lerp(352, 368, u) % 360 : lerp(354, 366, u) % 360)
+              : (isPistil ? lerp(218, 178, u) : lerp(224, 186, u));
+            const l = lerp(isRed ? 40 : 45, isRed ? 74 : 83, u) + biolum * 8 * (1 - dm);
+            ctx.strokeStyle = hsl(h, 96, clamp(l, 32, 92), lerp(0.92, 0.84, u) * depthAtten);
+            ctx.lineWidth = thickness;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.stroke();
+          }
+
+          else if (item.type === 'anther') {
+            const { p, prev, isRed, scale, tilt, open, phase } = item;
+            const ang = Math.atan2(p.y - prev.y, p.x - prev.x) + Math.PI * 0.5 + tilt * 0.45;
+            const len = Math.max(2.0, 4.8 * scale * open);
+            const thick = Math.max(0.9, 1.45 * scale * open);
+            const pulse = 0.78 + 0.22 * Math.sin(state.time * 2.4 + phase);
+
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(ang);
+
+            // Soft glowing pollen aura on night mode
+            if (dm < 0.88) {
+              ctx.globalCompositeOperation = 'screen';
+              const g = ctx.createRadialGradient(0, 0, 0.4, 0, 0, len * 2.2);
+              if (isRed) {
+                g.addColorStop(0, `rgba(255, 165, 110, ${0.46 * (1 - dm) * pulse * depthAtten})`);
+                g.addColorStop(1, 'rgba(255, 60, 45, 0)');
+              } else {
+                g.addColorStop(0, `rgba(145, 245, 255, ${0.46 * (1 - dm) * pulse * depthAtten})`);
+                g.addColorStop(1, 'rgba(60, 180, 255, 0)');
+              }
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(0, 0, len * 2.2, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.globalCompositeOperation = 'source-over';
+            }
+
+            // Delicate curved crescent versatile anther dusted with cyan or amber-gold pollen
+            const aGrad = ctx.createLinearGradient(-len, 0, len, 0);
+            const tipH = isRed ? 12 : 186;
+            aGrad.addColorStop(0, hsl(tipH, 95, isRed ? 70 : 80, 0.95 * depthAtten));
+            aGrad.addColorStop(0.5, hsl(46, 94, 82, 0.98 * depthAtten));
+            aGrad.addColorStop(1, hsl(tipH, 95, isRed ? 70 : 80, 0.95 * depthAtten));
+            ctx.strokeStyle = aGrad;
+            ctx.lineWidth = thick * 1.45;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-len, thick * 0.7);
+            ctx.quadraticCurveTo(0, -thick * 1.1, len, thick * 0.7);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          else if (item.type === 'stigma') {
+            const { p, isRed, scale, open, phase } = item;
+            const r = Math.max(1.8, 3.3 * scale * open);
+            const pulse = 0.8 + 0.2 * Math.sin(state.time * 2.8 + phase);
+            ctx.save();
+            ctx.globalCompositeOperation = 'screen';
+            const g = ctx.createRadialGradient(p.x, p.y, 0.4, p.x, p.y, r * 3.6);
+            if (isRed) {
+              g.addColorStop(0, `rgba(255, 225, 210, ${0.95 * pulse * depthAtten})`);
+              g.addColorStop(0.35, `rgba(255, 95, 80, ${0.55 * pulse * depthAtten})`);
+            } else {
+              g.addColorStop(0, `rgba(225, 255, 255, ${0.95 * pulse * depthAtten})`);
+              g.addColorStop(0.35, `rgba(110, 235, 255, ${0.55 * pulse * depthAtten})`);
+            }
+            g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 3.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Draw Drifting Spores, Fireflies & Burst Pollen
+      function drawParticles(cam) {
+        const dm = state.dayMix;
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+
+        for (const pt of particles) {
+          const p = projectPoint(v3(pt.x, pt.y, pt.z), cam);
+          if (!p) continue;
+          const depthAtten = clamp(1 - (p.z - 450) / 850, 0.15, 1.0);
+          const twinkle = 0.45 + 0.55 * Math.sin(state.time * pt.speed * 2.2 + pt.phase);
+          const r = Math.max(0.8, pt.size * p.scale * (pt.kind === 'firefly' ? 1.5 : 1.0));
+          const alpha = (pt.kind === 'burst' ? pt.life : twinkle) * depthAtten * lerp(0.95, 0.6, dm);
+
+          if (pt.kind === 'firefly') {
+            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 4.5);
+            g.addColorStop(0, hsl(pt.hue, 100, 90, alpha));
+            g.addColorStop(0.3, hsl(pt.hue, 98, 68, alpha * 0.48));
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.8);
+            g.addColorStop(0, hsl(pt.hue, 100, 88, alpha));
+            g.addColorStop(0.45, hsl(pt.hue, 95, 65, alpha * 0.35));
+            g.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, r * 2.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // Main Animation Loop
+      function render(now) {
+        const dt = clamp((now - state.lastTs) / 1000, 0.001, 0.04);
+        state.lastTs = now;
+
+        stepPhysics(dt);
+        const cam = updateCameraBasis();
+
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+        drawBackground(cam);
+        drawGroundAndGrass(cam);
+        drawPlants(cam);
+        drawParticles(cam);
+
+        requestAnimationFrame(render);
+      }
+
+      // Resize Handler
+      function handleResize() {
+        state.width = window.innerWidth;
+        state.height = window.innerHeight;
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(state.width * state.dpr);
+        canvas.height = Math.floor(state.height * state.dpr);
+      }
+      window.addEventListener('resize', handleResize);
+      handleResize();
+
+      // Pointer / Touch Interactivity (3D orbit, wind brush, pollen burst)
+      let downPos = { x: 0, y: 0 };
+      canvas.addEventListener('pointerdown', (e) => {
+        state.isDragging = true;
+        state.dragLastX = e.clientX;
+        state.dragLastY = e.clientY;
+        downPos = { x: e.clientX, y: e.clientY };
+        canvas.setPointerCapture(e.pointerId);
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const nx = e.clientX / Math.max(1, state.width);
+        const ny = e.clientY / Math.max(1, state.height);
+        state.pointerVelX = (e.clientX - state.pointerX * state.width);
+        state.pointerVelY = (e.clientY - state.pointerY * state.height);
+        state.pointerX = nx;
+        state.pointerY = ny;
+        state.pointerActive = true;
+        state.lastPointerMove = state.time;
+
+        if (state.isDragging) {
+          const dx = e.clientX - state.dragLastX;
+          const dy = e.clientY - state.dragLastY;
+          state.targetYaw -= dx * 0.0065;
+          state.targetPitch = clamp(state.targetPitch + dy * 0.0048, -0.2, 0.85);
+          state.dragLastX = e.clientX;
+          state.dragLastY = e.clientY;
+        }
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        state.isDragging = false;
+        const moved = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+        if (moved < 6) {
+          // Gentle click impulse + color-matched pollen burst on Blue & Red Spider Lilies
+          const clickSide = e.clientX / Math.max(1, state.width) - 0.5;
+          const blueHero = plants[0];
+          const redHero = plants[2];
+          blueHero.velX += (Math.random() - 0.5) * 44 + clickSide * 62;
+          blueHero.velZ += (Math.random() - 0.5) * 44;
+          redHero.velX += (Math.random() - 0.5) * 44 + clickSide * 62;
+          redHero.velZ += (Math.random() - 0.5) * 44;
+          emitPollenBurst(v3(blueHero.base.x + blueHero.leanX + blueHero.swayX, 62, blueHero.base.z + blueHero.swayZ), 18, 195);
+          emitPollenBurst(v3(redHero.base.x + redHero.leanX + redHero.swayX, 42, redHero.base.z + redHero.swayZ), 18, 6);
+        }
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.targetDist = clamp(state.targetDist + e.deltaY * 0.45, 420, 1250);
+      }, { passive: false });
+
+      // UI Controls Wiring
+      const btnMode = document.getElementById('btnMode');
+      const modeIcon = document.getElementById('modeIcon');
+      const modeLabel = document.getElementById('modeLabel');
+      btnMode.addEventListener('click', () => {
+        state.dayMode = !state.dayMode;
+        if (state.dayMode) {
+          modeIcon.innerHTML = '&#9728;&#65039;';
+          modeLabel.textContent = 'Sinar Langka';
+        } else {
+          modeIcon.innerHTML = '&#127769;';
+          modeLabel.textContent = 'Cahaya Bulan';
+        }
+      });
+
+      document.getElementById('btnBloom').addEventListener('click', () => {
+        state.bloomAge = 0;
+        const blueHero = plants[0];
+        const redHero = plants[2];
+        emitPollenBurst(v3(blueHero.base.x + blueHero.leanX + blueHero.swayX, 60, blueHero.base.z + blueHero.swayZ), 14, 195);
+        emitPollenBurst(v3(redHero.base.x + redHero.leanX + redHero.swayX, 42, redHero.base.z + redHero.swayZ), 14, 6);
+      });
+
+      const btnOrbit = document.getElementById('btnOrbit');
+      btnOrbit.addEventListener('click', () => {
+        state.autoOrbit = !state.autoOrbit;
+        btnOrbit.classList.toggle('active', state.autoOrbit);
+      });
+
+      document.getElementById('windSlider').addEventListener('input', (e) => {
+        state.windStrength = parseFloat(e.target.value);
+      });
+
+      document.getElementById('btnAudio').addEventListener('click', toggleAudio);
+
+      document.getElementById('btnHideUI').addEventListener('click', () => {
+        state.uiHidden = !state.uiHidden;
+        document.getElementById('titleOverlay').style.opacity = state.uiHidden ? '0' : '1';
+        document.getElementById('hintBadge').style.opacity = state.uiHidden ? '0' : '0.85';
+        document.getElementById('controlsDock').classList.toggle('hidden-ui', state.uiHidden);
+      });
+
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>
